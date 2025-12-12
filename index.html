@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamHub - Anime & Movie Streaming Portals</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #8a2be2;
+            --primary-dark: #6a1cb0;
+            --anime-color: #ff6b8b;
+            --movie-color: #4dabf7;
+            --punjabi-color: #FF9933;
+            --punjabi-dark: #cc7a29;
+            --dark-bg: #0f0c1d;
+            --card-bg: #1a1630;
+            --text-light: #e6e6fa;
+            --text-gray: #b0aac0;
+            --transition: all 0.3s ease;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(138, 43, 226, 0.15) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 107, 139, 0.1) 0%, transparent 20%);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.8rem;
+            color: var(--primary);
+        }
+        
+        h1 {
+            font-size: 3.2rem;
+            background: linear-gradient(to right, var(--anime-color), var(--movie-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-gray);
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+        
+        .category-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .tab-btn {
+            padding: 12px 30px;
+            border: none;
+            background: var(--card-bg);
+            color: var(--text-light);
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 2px solid transparent;
+        }
+        
+        .tab-btn.active {
+            border-color: var(--primary);
+            background: rgba(138, 43, 226, 0.1);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.2);
+        }
+        
+        .tab-btn:hover {
+            transform: translateY(-3px);
+        }
+        
+        .anime-tab i {
+            color: var(--anime-color);
+        }
+        
+        .movies-tab i {
+            color: var(--movie-color);
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .category-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .category-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .anime-title {
+            color: var(--anime-color);
+            border-color: var(--anime-color);
+        }
+        
+        .movies-title {
+            color: var(--movie-color);
+            border-color: var(--movie-color);
+        }
+        
+        .site-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .site-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .anime-card .card-icon {
+            background: rgba(255, 107, 139, 0.15);
+            color: var(--anime-color);
+        }
+        
+        .movie-card .card-icon {
+            background: rgba(77, 171, 247, 0.15);
+            color: var(--movie-color);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .card-url {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            word-break: break-all;
+        }
+        
+        .card-description {
+            flex-grow: 1;
+            color: var(--text-gray);
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+        
+        /* Punjabi Movie Tag Styling */
+        .punjabi-tag {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--punjabi-color), var(--punjabi-dark));
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 10px rgba(255, 153, 51, 0.3);
+            z-index: 2;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 4px 10px rgba(255, 153, 51, 0.3); }
+            50% { box-shadow: 0 4px 15px rgba(255, 153, 51, 0.5); }
+            100% { box-shadow: 0 4px 10px rgba(255, 153, 51, 0.3); }
+        }
+        
+        .punjabi-tag i {
+            font-size: 0.9rem;
+        }
+        
+        .visit-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 25px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: var(--transition);
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .visit-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(138, 43, 226, 0.3);
+        }
+        
+        .anime-card .visit-btn {
+            background: var(--anime-color);
+        }
+        
+        .anime-card .visit-btn:hover {
+            background: #ff5570;
+        }
+        
+        .movie-card .visit-btn {
+            background: var(--movie-color);
+        }
+        
+        .movie-card .visit-btn:hover {
+            background: #2d9af0;
+        }
+        
+        /* Punjabi Highlight Section */
+        .punjabi-highlight {
+            background: rgba(255, 153, 51, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 30px 0;
+            border-left: 4px solid var(--punjabi-color);
+        }
+        
+        .punjabi-highlight h3 {
+            color: var(--punjabi-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .punjabi-highlight p {
+            color: var(--text-light);
+            margin-bottom: 0;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 50px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+        
+        .disclaimer {
+            max-width: 800px;
+            margin: 0 auto 25px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        
+        .warning {
+            color: #ffcc00;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .category-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tab-btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+            
+            .punjabi-tag {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-bottom: 15px;
+                align-self: flex-start;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .logo i {
+                font-size: 2rem;
+            }
+            
+            .section-title {
+                font-size: 1.7rem;
+            }
+            
+            .site-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-film"></i>
+                <h1>StreamHub</h1>
+            </div>
+            <p class="subtitle">Your gateway to the best anime and movie streaming websites. Explore thousands of titles across multiple platforms. Always use caution and protection when visiting third-party sites.</p>
+            
+            <div class="category-tabs">
+                <button class="tab-btn anime-tab active" data-category="anime">
+                    <i class="fas fa-dragon"></i> Anime Streaming
+                </button>
+                <button class="tab-btn movies-tab" data-category="movies">
+                    <i class="fas fa-video"></i> Movie Websites
+                </button>
+            </div>
+        </header>
+        
+        <main>
+            <!-- Anime Section -->
+            <div class="category-section anime-section active" id="anime">
+                <h2 class="section-title anime-title">
+                    <i class="fas fa-dragon"></i> Anime Streaming Sites
+                </h2>
+                
+                <div class="content">
+                    <!-- Anime site cards will be inserted here by JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Movies Section -->
+            <div class="category-section movies-section" id="movies">
+                <h2 class="section-title movies-title">
+                    <i class="fas fa-video"></i> Movie Streaming Sites
+                </h2>
+                
+                <!-- Punjabi Movie Highlight -->
+                <div class="punjabi-highlight">
+                    <h3><i class="fas fa-star"></i> Punjabi Movie Streaming</h3>
+                    <p>Looking for Punjabi movies? The websites marked with the orange tag below include extensive collections of Punjabi cinema alongside mainstream Hollywood and Bollywood films.</p>
+                </div>
+                
+                <div class="content">
+                    <!-- Movie site cards will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <div class="disclaimer">
+                <p class="warning"><i class="fas fa-exclamation-triangle"></i> Disclaimer: This page is for informational purposes only.</p>
+                <p>The websites listed are third-party services. We do not host or control any content on these platforms. Please be aware of copyright laws in your country and use appropriate security measures (VPN, ad-blocker, antivirus) when visiting streaming sites. Always support official releases when possible.</p>
+            </div>
+            <p>&copy; 2025 StreamHub Portal. All website names are property of their respective owners.</p>
+            <p>Made with <i class="fas fa-heart" style="color:#ff6b8b;"></i> for anime and movie enthusiasts</p>
+        </footer>
+    </div>
+
+    <script>
+        // Site data
+        const animeSites = [
+            {
+                url: "https://watchanimeworld.in/",
+                name: "Watch Anime World",
+                description: "A comprehensive anime streaming platform with a vast library of both classic and latest anime series, available in multiple languages."
+            },
+            {
+                url: "https://animexstream.site/",
+                name: "AnimeXStream",
+                description: "High-quality anime streaming with minimal ads. Offers a user-friendly interface and regularly updated content with new episodes."
+            },
+            {
+                url: "https://animixstream.com/",
+                name: "AniMixStream",
+                description: "Popular anime streaming site known for its extensive collection and reliable streaming servers with multiple quality options."
+            }
+        ];
+        
+        const movieSites = [
+            {
+                url: "https://yesmovies-to.to",
+                name: "YesMovies",
+                description: "One of the most popular free movie streaming sites with a massive collection of movies and TV shows across all genres."
+            },
+            {
+                url: "https://fmovies.to",
+                name: "FMovies",
+                description: "Well-known streaming platform offering a huge selection of movies and TV series with multiple server options for reliable streaming."
+            },
+            {
+                url: "https://fmovies.ps",
+                name: "FMovies (Alternative)",
+                description: "Alternative domain for the FMovies service, providing access to the latest movies and TV shows with subtitles."
+            },
+            {
+                url: "https://netmirror.bio",
+                name: "NetMirror",
+                description: "Streaming site focused on providing high-quality content with minimal buffering and a clean, intuitive user interface. Includes a great selection of Punjabi movies.",
+                punjabiMovies: true
+            },
+            {
+                url: "https://movieboxapp.in/",
+                name: "MovieBox App",
+                description: "Mobile-friendly streaming platform with a focus on the latest movie releases and popular TV series across various genres. Features an extensive collection of Punjabi cinema.",
+                punjabiMovies: true
+            }
+        ];
+        
+        // DOM elements
+        const animeSection = document.querySelector('.anime-section .content');
+        const movieSection = document.querySelector('.movies-section .content');
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const categorySections = document.querySelectorAll('.category-section');
+        
+        // Generate site card HTML
+        function generateSiteCard(site, category) {
+            const domain = new URL(site.url).hostname.replace('www.', '');
+            
+            // Add Punjabi tag if applicable
+            const punjabiTag = site.punjabiMovies ? 
+                `<div class="punjabi-tag">
+                    <i class="fas fa-film"></i>
+                    Punjabi Movies
+                </div>` : '';
+            
+            return `
+                <div class="site-card ${category}-card">
+                    ${punjabiTag}
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas ${category === 'anime' ? 'fa-dragon' : 'fa-film'}"></i>
+                        </div>
+                        <div>
+                            <h3 class="card-title">${site.name}</h3>
+                            <p class="card-url">${domain}</p>
+                        </div>
+                    </div>
+                    <p class="card-description">${site.description}</p>
+                    <a href="${site.url}" target="_blank" rel="noopener noreferrer" class="visit-btn">
+                        <i class="fas fa-external-link-alt"></i> Visit Site
+                    </a>
+                </div>
+            `;
+        }
+        
+        // Render site cards
+        function renderSiteCards() {
+            animeSection.innerHTML = '';
+            movieSection.innerHTML = '';
+            
+            animeSites.forEach(site => {
+                animeSection.innerHTML += generateSiteCard(site, 'anime');
+            });
+            
+            movieSites.forEach(site => {
+                movieSection.innerHTML += generateSiteCard(site, 'movie');
+            });
+        }
+        
+        // Tab switching functionality
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const category = button.getAttribute('data-category');
+                
+                // Update active tab button
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                // Show corresponding section
+                categorySections.forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                document.getElementById(category).classList.add('active');
+                
+                // Scroll to top of section
+                window.scrollTo({
+                    top: document.getElementById(category).offsetTop - 100,
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSiteCards();
+            
+            // Add a simple animation to cards on page load
+            const cards = document.querySelectorAll('.site-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+        
+        // Add a fun hover effect for Punjabi tags
+        document.addEventListener('mouseover', function(e) {
+            if (e.target.closest('.punjabi-tag')) {
+                const tag = e.target.closest('.punjabi-tag');
+                tag.style.transform = 'scale(1.05)';
+            }
+        });
+        
+        document.addEventListener('mouseout', function(e) {
+            if (e.target.closest('.punjabi-tag')) {
+                const tag = e.target.closest('.punjabi-tag');
+                tag.style.transform = 'scale(1)';
+            }
+        });
+    </script>
+</body>
+      </html>
